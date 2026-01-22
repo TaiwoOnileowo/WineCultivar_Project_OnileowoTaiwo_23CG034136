@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Cultivar Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #722f37 0%, #9b4850 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #722f37;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .wine-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-box {
+            background: #fef5e7;
+            border-left: 4px solid #722f37;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #722f37;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #722f37 0%, #9b4850 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(114, 47, 55, 0.4);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+            animation: fadeIn 0.5s;
+        }
+
+        .result h2 {
+            color: #155724;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .result .cultivar-class {
+            font-size: 18px;
+            color: #155724;
+            margin-bottom: 10px;
+        }
+
+        .result .confidence {
+            font-size: 20px;
+            font-weight: bold;
+            color: #28a745;
+            margin: 15px 0;
+        }
+
+        .probabilities {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .probabilities h3 {
+            color: #722f37;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .prob-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .prob-item:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feature-info {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="wine-icon">🍷</div>
+            <h1>Wine Cultivar Origin Predictor</h1>
+            <p class="subtitle">Machine Learning Classification System</p>
+        </div>
+
+        <div class="info-box">
+            <p><strong>📊 Model Information:</strong></p>
+            <p>• Algorithm: Random Forest Classifier (Multiclass)</p>
+            <p>• Features: 6 chemical properties</p>
+            <p>• Classes: 3 wine cultivars</p>
+        </div>
+
+        <form action="/predict" method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="alcohol">Alcohol (%)</label>
+                    <input type="number" id="alcohol" name="alcohol" 
+                           step="0.01" value="13.0" required>
+                    <p class="feature-info">Alcohol content percentage</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="flavanoids">Flavanoids</label>
+                    <input type="number" id="flavanoids" name="flavanoids" 
+                           step="0.01" value="2.5" required>
+                    <p class="feature-info">Flavanoid content</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="color_intensity">Color Intensity</label>
+                    <input type="number" id="color_intensity" name="color_intensity" 
+                           step="0.01" value="5.0" required>
+                    <p class="feature-info">Wine color intensity</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="od280_od315_of_diluted_wines">OD280/OD315 Ratio</label>
+                    <input type="number" id="od280_od315_of_diluted_wines" 
+                           name="od280_od315_of_diluted_wines" 
+                           step="0.01" value="3.0" required>
+                    <p class="feature-info">Optical density ratio</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="proline">Proline (mg/L)Continue9:12 PM                <input type="number" id="proline" name="proline" 
+                       step="1" value="1000" required>
+                <p class="feature-info">Proline concentration</p>
+            </div>
+
+            <div class="form-group">
+                <label for="total_phenols">Total Phenols</label>
+                <input type="number" id="total_phenols" name="total_phenols" 
+                       step="0.01" value="2.5" required>
+                <p class="feature-info">Total phenolic content</p>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">🔮 Predict Wine Cultivar</button>
+    </form>
+
+    {% if prediction_text %}
+    <div class="result">
+        <h2>{{ prediction_text }}</h2>
+        {% if cultivar_class %}
+        <p class="cultivar-class">{{ cultivar_class }}</p>
+        {% endif %}
+        {% if confidence %}
+        <p class="confidence">Confidence: {{ confidence }}</p>
+        {% endif %}
+        
+        {% if probabilities %}
+        <div class="probabilities">
+            <h3>All Cultivar Probabilities:</h3>
+            {% for cultivar, prob in probabilities.items() %}
+            <div class="prob-item">
+                <span><strong>{{ cultivar }}</strong></span>
+                <span>{{ prob }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
